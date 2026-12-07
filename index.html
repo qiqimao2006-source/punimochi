@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ぷにもち">
+  <meta name="theme-color" content="#FFE8F0">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Puni Mochi Merge / ぷにもちマージ / 噗叽麻糬合合乐 — drop, merge, squish!">
+  <title>ぷにもちマージ</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div id="overlays">
+      <div id="menu">
+        <div>
+          <div class="hero" id="menu-hero"></div>
+          <h1 data-i18n="app.title">ぷにもちマージ</h1>
+          <p class="subtitle" data-i18n="app.subtitle"></p>
+          <div class="best-row hidden" id="menu-best">
+            <span class="crown">👑</span>
+            <span data-i18n="menu.best">最高分</span>
+            <span id="menu-best-value">0</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="btn-play" data-i18n="menu.play">开始游戏</button>
+          <div class="row">
+            <button type="button" class="btn lavender" id="btn-settings" data-i18n="menu.settings">设置</button>
+          </div>
+          <div id="install-hint" class="hidden">
+            <span id="install-hint-text"></span>
+            <button type="button" id="btn-install-dismiss" data-i18n="hint.installGotIt">知道了</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud" class="hidden">
+        <div class="top">
+          <div class="side"><button type="button" class="round-btn" id="btn-pause" aria-label="pause">❚❚</button></div>
+          <div class="score-block">
+            <div class="score" id="hud-score">0</div>
+            <div class="best"><span>👑</span><span id="hud-best">0</span></div>
+          </div>
+          <div class="side">
+            <div class="next-box">
+              <div class="label" data-i18n="hud.next">NEXT</div>
+              <canvas id="next-canvas" width="80" height="56"></canvas>
+            </div>
+          </div>
+        </div>
+        <div id="drag-hint" class="hidden" data-i18n="hint.drag"></div>
+        <div class="spacer"></div>
+        <div id="wand-wrap" class="hidden">
+          <button type="button" class="round-btn" id="btn-wand" aria-label="clean">✨</button>
+        </div>
+      </div>
+
+      <div id="pause" class="scrim hidden">
+        <div class="card">
+          <h2 data-i18n="pause.title">暂停</h2>
+          <button type="button" class="btn" id="btn-resume" data-i18n="pause.resume">继续</button>
+          <button type="button" class="btn butter" id="btn-restart" data-i18n="pause.restart">重新开始</button>
+          <button type="button" class="btn lavender" id="btn-pause-settings" data-i18n="menu.settings">设置</button>
+          <button type="button" class="btn white" id="btn-pause-home" data-i18n="common.home">主页</button>
+        </div>
+      </div>
+
+      <div id="gameover" class="scrim hidden">
+        <div class="card">
+          <canvas id="go-face" width="120" height="120"></canvas>
+          <h2 data-i18n="gameover.title">游戏结束</h2>
+          <div id="new-best" class="badge-new hidden" data-i18n="gameover.newBest">新纪录！</div>
+          <div class="big-score" id="go-score">0</div>
+          <div class="muted"><span>👑</span><span data-i18n="menu.best">最高分</span>&nbsp;<span id="go-best">0</span></div>
+          <button type="button" class="btn mint hidden" id="btn-continue" data-i18n="gameover.continueFree">继续一次</button>
+          <button type="button" class="btn" id="btn-retry" data-i18n="gameover.retry">再来一局</button>
+          <div class="btn-row">
+            <button type="button" class="btn lavender" id="btn-share" data-i18n="gameover.share">分享</button>
+            <button type="button" class="btn white" id="btn-home" data-i18n="common.home">主页</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings" class="scrim hidden">
+        <div class="sheet">
+          <header>
+            <h2 data-i18n="settings.title">设置</h2>
+            <button type="button" class="done" id="btn-settings-done" data-i18n="common.done">完成</button>
+          </header>
+          <section>
+            <div class="row-line">
+              <span data-i18n="settings.sound">音效</span>
+              <label class="toggle"><input type="checkbox" id="toggle-sound" checked><span></span></label>
+            </div>
+            <div class="row-line">
+              <span data-i18n="settings.haptics">震动</span>
+              <label class="toggle"><input type="checkbox" id="toggle-haptics" checked><span></span></label>
+            </div>
+          </section>
+          <section>
+            <h3 data-i18n="settings.language">语言</h3>
+            <div class="lang-grid" id="lang-grid"></div>
+          </section>
+          <section>
+            <h3 data-i18n="settings.howToPlay">玩法</h3>
+            <p class="howto" data-i18n="settings.howToPlayBody"></p>
+          </section>
+          <section id="settings-install">
+            <h3 data-i18n="settings.install">添加到主屏幕</h3>
+            <p class="howto" data-i18n="hint.install"></p>
+          </section>
+          <section>
+            <h3 data-i18n="settings.about">关于</h3>
+            <div class="row-line">
+              <span data-i18n="settings.version">版本</span>
+              <span>1.0 (web)</span>
+            </div>
+            <p class="credits" data-i18n="settings.credits"></p>
+          </section>
+        </div>
+      </div>
+
+      <div id="confirm" class="scrim hidden">
+        <div class="card">
+          <h2 data-i18n="clean.title">麻糬清扫</h2>
+          <p data-i18n="clean.message"></p>
+          <button type="button" class="btn mint" id="btn-clean-use" data-i18n="clean.use">使用</button>
+          <button type="button" class="btn white" id="btn-clean-cancel" data-i18n="common.cancel">取消</button>
+        </div>
+      </div>
+      <div id="toast"></div>
+    </div>
+  </div>
+  <script src="js/rules.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
